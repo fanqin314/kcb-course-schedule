@@ -1,5 +1,5 @@
 /* ================================================================
- * KCB 校历配置插件文件（由 sync_kcb.js 自动生成于 2026/11/22 19:06:25）
+ * KCB 校历配置插件文件（由 sync_kcb.js 自动生成于 2026/12/6 22:11:49）
  * ----------------------------------------------------------------
  * 数据来源：学校教务系统课表查询页；手动修改会被下次同步覆盖，
  * 如需长期手改，请改用课程表.html 内嵌校历。
@@ -7,7 +7,7 @@
  * ================================================================ */
 (function (g) {
     g.KCB_DATA = {
-        synced_at: '2026-11-22T11:06:25.400Z',
+        synced_at: '2026-12-06T14:11:49.904Z',
         courses: [
             { day: 1, start: 1, span: 2, name: '美育（非遗）', teacher: '杨晋良', room: 'D304', weeks: '11-12' },
             { day: 1, start: 3, span: 2, name: '工程力学Ⅱ', teacher: '高文', room: 'C306', weeks: '2-4,8-16' },
@@ -27,14 +27,14 @@
             { day: 3, start: 5, span: 2, name: '线性代数', teacher: '李欣', room: 'B302', weeks: '2-4,8-18' },
             { day: 3, start: 7, span: 2, name: '计算机程序设计基础（C语言）', teacher: '郭志庭', room: '汽修103（元宇宙虚拟现实）', weeks: '2,4,6,8-10,12-18' },
             { day: 4, start: 1, span: 2, name: '计算机绘图（机械CAD）', teacher: '刘家麟', room: '汽实201（电子仿真）', weeks: '2-4,6,8-18' },
-            { day: 4, start: 3, span: 2, name: '新能源汽车电工与电子技术Ⅱ', teacher: '周艳梅', room: 'D510', weeks: '2-4,8-17' },
-            { day: 4, start: 3, span: 2, name: '新能源汽车电工与电子技术Ⅱ', teacher: '周艳梅', room: '汽检201', weeks: '6' },
+            { day: 4, start: 3, span: 2, name: '新能源汽车电工与电子技术Ⅱ', teacher: '周艳梅', room: 'D510', weeks: '2-4,8-15,17' },
+            { day: 4, start: 3, span: 2, name: '新能源汽车电工与电子技术Ⅱ', teacher: '周艳梅', room: '汽检201', weeks: '6,16' },
             { day: 4, start: 5, span: 2, name: '大学英语AⅢ', teacher: '李静', room: '钟灵楼（6号楼）310', weeks: '6' },
             { day: 4, start: 7, span: 2, name: '工程力学Ⅱ', teacher: '高文', room: 'C306', weeks: '3,9,11,13,15' },
             { day: 4, start: 9, span: 2, name: '工程力学Ⅱ', teacher: '高文', room: 'C406', weeks: '6' },
             { day: 5, start: 1, span: 2, name: '毛泽东思想和中国特色社会主义理论体系概论', teacher: '林馨', room: '毓秀201', weeks: '2-4,6-18' },
-            { day: 5, start: 3, span: 2, name: '新能源汽车电工与电子技术Ⅱ', teacher: '周艳梅', room: 'D301', weeks: '2-3,8-17' },
-            { day: 5, start: 3, span: 2, name: '新能源汽车电工与电子技术Ⅱ', teacher: '周艳梅', room: '汽检201', weeks: '6' },
+            { day: 5, start: 3, span: 2, name: '新能源汽车电工与电子技术Ⅱ', teacher: '周艳梅', room: 'D301', weeks: '2-3,8-15,17' },
+            { day: 5, start: 3, span: 2, name: '新能源汽车电工与电子技术Ⅱ', teacher: '周艳梅', room: '汽检201', weeks: '6,16' },
             { day: 5, start: 5, span: 2, name: '大学英语AⅢ', teacher: '李静', room: '毓秀303', weeks: '6' },
             { day: 5, start: 7, span: 2, name: '计算机程序设计基础（C语言）', teacher: '郭志庭', room: '汽修103（元宇宙虚拟现实）', weeks: '3' },
             { day: 6, start: 1, span: 2, name: '形势与政策Ⅲ', teacher: '蔡林', room: 'D404', weeks: '6' },
