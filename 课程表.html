@@ -1039,6 +1039,16 @@
     .exam-left.is-soon { background: rgba(182, 90, 56, .16); color: var(--soon); }
     .exam-left.is-now { background: var(--ok); color: #fff; }
 
+    /* 日视图中的考试卡片（复用课程卡片外观） */
+    .exam-block .time-block-header .icon {
+        background: var(--clay);
+        color: #fff;
+    }
+    .exam-block .time-block-header .icon svg { color: #fff; }
+    .exam-card { cursor: default; }
+    .exam-card .course-meta .teacher { color: #fff; background: var(--clay); border-color: var(--ink); }
+    .exam-card.is-ended .course-name { text-decoration: none; }
+
     /* ---- 时段分组标题 ---- */
     .time-block { margin-bottom: .55rem; }
     .time-block-header {
@@ -2741,13 +2751,18 @@ function renderDayView(animate, expandedIds) {
     const viewingToday = isViewingToday();
     const pastDate = isPastDate(week, day);
 
+    const dateKey = dateKeyOfWeekDay(week, day);
+    const dayExams = EXAMS
+        .filter(e => e.date === dateKey)
+        .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+
     const totalPeriods = dayCourses.reduce((sum, c) => sum + c.span, 0);
     document.getElementById('courseCount').textContent =
         `${dayCourses.length} 门 · ${totalPeriods} 节`;
 
     const main = document.getElementById('mainContent');
 
-    if (dayCourses.length === 0) {
+    if (dayCourses.length === 0 && dayExams.length === 0) {
         main.innerHTML = `
             <div class="empty-state">
                 <span class="big-icon">${ICON_LEAF}</span>
@@ -2784,6 +2799,49 @@ function renderDayView(animate, expandedIds) {
 
     let html = '';
     let cardIndex = 0;
+
+    // 当天考试：以与课程卡片一致的外观展示
+    if (dayExams.length) {
+        html += `
+            <div class="time-block exam-block">
+                <div class="time-block-header">
+                    <span class="icon">${ICON_EXAM}</span>
+                    <span class="label">考试</span>
+                    <span class="count">${dayExams.length} 场</span>
+                </div>
+        `;
+        for (const ex of dayExams) {
+            const sMin = timeToMinutes(ex.start);
+            const eMin = timeToMinutes(ex.end);
+            const examPast = pastDate || (viewingToday && nowMin > eMin);
+            const examNow = !examPast && viewingToday && nowMin >= sMin && nowMin <= eMin;
+            const delay = animate ? Math.min(cardIndex * 55, 420) : 0;
+            const cardClass = 'course-card exam-card'
+                + (examPast ? ' is-ended' : '')
+                + (examNow ? ' is-active has-badge' : '')
+                + (animate ? ' anim' : '');
+            html += `
+                <div class="${cardClass}"
+                     style="--accent:${examNow ? 'var(--ok)' : 'var(--clay)'};animation-delay:${delay}ms">
+                    ${examNow ? '<span class="status-badge">考试中</span>' : ''}
+                    <div class="course-time-row">
+                        <span class="period-label">考试</span>
+                        <span class="time-range">${ex.start}–${ex.end}</span>
+                    </div>
+                    <div class="course-content">
+                        <div class="course-name">${ex.name}</div>
+                        <div class="course-meta">
+                            <span class="teacher">${ex.room || '—'}</span>
+                            ${ex.seat ? `<span class="room">座位 ${ex.seat}</span>` : ''}
+                            ${ex.campus ? `<span class="room">${ex.campus}</span>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+            cardIndex++;
+        }
+        html += `</div>`;
+    }
 
     for (const group of groups) {
         if (group.courses.length === 0) continue;
@@ -2904,6 +2962,7 @@ function renderDayView(animate, expandedIds) {
             });
         }
         card.addEventListener('click', (e) => {
+            if (card.classList.contains('exam-card')) return;
             if (e.target.closest('.course-detail')) return;
             if (e.target.closest('.card-del')) return;
             if (e.target.closest('.card-edit')) return;
