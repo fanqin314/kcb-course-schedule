@@ -1706,6 +1706,86 @@
     }
     .wv-head.is-past { background: #F0EBE0; }
 
+    /* ---- 周视图 · 考试标记与考试块 ---- */
+    .wv-head.has-exam { background: #FFF3E6; }
+    .wv-head.has-exam .wv-head-date {
+        display: inline-block;
+        margin-top: .04rem;
+        padding: .04rem .26rem .06rem;
+        background: var(--clay);
+        color: #fff;
+        border-radius: 999px;
+        opacity: 1;
+        font-weight: 900;
+    }
+    .wv-exam-mark {
+        position: absolute;
+        top: -6px;
+        right: -5px;
+        width: 1.05rem;
+        height: 1.05rem;
+        display: grid;
+        place-items: center;
+        font-size: .52rem;
+        font-weight: 900;
+        line-height: 1;
+        color: #fff;
+        background: var(--soon);
+        border: 1.5px solid var(--ink);
+        border-radius: 50%;
+        box-shadow: 1px 1px 0 rgba(26, 21, 18, .6);
+    }
+
+    .wv-exam {
+        position: absolute;
+        left: 2px;
+        right: 2px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: .08rem;
+        padding: .2rem .28rem;
+        background: #FFF3E6;
+        color: var(--ink);
+        border: 2.5px solid var(--ink);
+        border-left: 5px solid var(--clay);
+        border-radius: 10px 10px 10px 4px;
+        box-shadow: 2px 2px 0 rgba(26, 21, 18, .55);
+        font-size: .52rem;
+        line-height: 1.14;
+        overflow: hidden;
+        cursor: pointer;
+        z-index: 2;
+        transition: transform .16s var(--spring);
+    }
+    .wv-exam:active { transform: scale(.93); }
+    .wv-exam-tag {
+        align-self: flex-start;
+        font-size: .46rem;
+        font-weight: 900;
+        color: #fff;
+        background: var(--clay);
+        border-radius: 999px;
+        padding: .04rem .26rem .06rem;
+        letter-spacing: .02em;
+    }
+    .wv-exam-name {
+        font-weight: 900;
+        display: -webkit-box;
+        -webkit-line-clamp: 4;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        word-break: break-word;
+    }
+    .wv-exam-meta {
+        font-size: .46rem;
+        font-weight: 700;
+        opacity: .66;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after {
             animation-duration: .01ms !important;
@@ -2835,6 +2915,13 @@ function renderDayView(animate, expandedIds) {
 // ================================================================
 //  周视图
 // ================================================================
+/** 某周某天对应的 'YYYY-MM-DD'，用于匹配考试日期 */
+function dateKeyOfWeekDay(week, day) {
+    const d = new Date(SEMESTER_START);
+    d.setDate(SEMESTER_START.getDate() + (week - 1) * 7 + (day - 1));
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 function renderWeekView(animate) {
     const today = getTodayInfo();
     const isCurrentWeek = today && today.week === state.week;
@@ -2858,6 +2945,8 @@ function renderWeekView(animate) {
         const date = new Date(SEMESTER_START);
         date.setDate(SEMESTER_START.getDate() + offset);
         const dateStr = `${date.getMonth() + 1}/${date.getDate()}`;
+        const dateKey = dateKeyOfWeekDay(state.week, d);
+        const dayExams = EXAMS.filter(e => e.date === dateKey);
 
         const isToday = today && today.week === state.week && today.day === d;
         const hasCourse = COURSES.some(c => c.day === d && isActive(c, state.week));
@@ -2865,12 +2954,13 @@ function renderWeekView(animate) {
 
         let cls = 'wv-head';
         if (isToday) cls += ' is-today';
-        if (!hasCourse) cls += ' is-empty';
+        if (!hasCourse && !dayExams.length) cls += ' is-empty';
+        if (dayExams.length) cls += ' has-exam';
         if (past) cls += ' is-past';
 
         headerHTML += `
             <div class="${cls}" data-day="${d}">
-                ${isToday ? '' : ''}
+                ${dayExams.length ? '<span class="wv-exam-mark">考</span>' : ''}
                 <div class="wv-head-day">周${DAY_NAMES[d - 1]}</div>
                 <div class="wv-head-date">${dateStr}</div>
             </div>
@@ -2936,6 +3026,24 @@ function renderWeekView(animate) {
                 </div>
             `;
         }
+        // 考试日：在对应时间位置渲染考试块
+        const dayExams = EXAMS
+            .filter(e => e.date === dateKeyOfWeekDay(state.week, d))
+            .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+        for (const ex of dayExams) {
+            const sMin = timeToMinutes(ex.start);
+            const eMin = timeToMinutes(ex.end);
+            colHTML += `
+                <div class="wv-exam"
+                     style="top:${axis.top(sMin)}%;height:${axis.size(sMin, eMin)}%;"
+                     data-day="${d}">
+                    <span class="wv-exam-tag">考</span>
+                    <span class="wv-exam-name">${ex.name}</span>
+                    <span class="wv-exam-meta">${ex.room || '—'}${ex.seat ? ` · ${ex.seat}号` : ''}</span>
+                </div>
+            `;
+        }
+
         colHTML += `</div>`;
         columns.push(colHTML);
     }
@@ -2947,7 +3055,7 @@ function renderWeekView(animate) {
         if (ci >= columns.length) {
             bodyEl.appendChild(frag);
             for (let d = 1; d <= 7; d++) {
-                main.querySelectorAll(`.wv-course[data-day="${d}"]`).forEach(el => {
+                main.querySelectorAll(`.wv-course[data-day="${d}"], .wv-exam[data-day="${d}"]`).forEach(el => {
                     el.addEventListener('click', () => goDay(d));
                 });
             }
