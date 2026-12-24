@@ -8,7 +8,7 @@
 
 ## 一、给 AI 的一句话任务
 
-> 你是一个课表数据转换器。请根据【数据格式规范】和用户提供的【课表 HTML】，把其中的课程逐一解析为 `courses` 数组里的对象，并输出完整的 `kcb-data.js` 文件内容（包含 `window.KCB_DATA`）。若某字段在 HTML 中无法确定，给出合理默认；并说明你都做了哪些推测。
+> 你是一个课表数据转换器。请根据【数据格式规范】和用户提供的【课表 HTML】，把其中的课程逐一解析为 `courses` 数组里的对象，并输出完整的 `kcb-data.js` 文件内容（包含 `window.KCB_DATA`）。若用户另外提供了【考试安排 HTML】，同样解析到 `exams` 数组。若某字段在 HTML 中无法确定，给出合理默认；并说明你都做了哪些推测。
 
 用户把这句话连同【本格式文档】和【复制的 HTML】一起交给 AI 即可。
 
@@ -25,6 +25,8 @@
         synced_at: '2026-10-25T15:44:10.000Z',  // 同步时间（ISO，UTC）。页面右上角小标签就显示它；可省略
 
         courses: [ /* 课程数组，见下 */ ],
+
+        exams: [ /* 考试数组，见 §3.5；没有就写空数组 [] */ ],
 
         semester_start: '2026-08-31',   // 开学日期，'YYYY-MM-DD'，当天视为第 1 周周一
         max_week: 18,                   // 学期总周数（正整数）
@@ -76,6 +78,31 @@
 2. 若 HTML 无周次信息，默认 `"1-18"`，并在结果注释里注明。
 3. 若 HTML 无教师，`teacher` 写 `""`。
 4. `start`/`span` 严格按行号/跨行数换算，不要臆造。
+
+---
+
+## 三·五、exams（考试数组）
+
+考试安排与课程相互独立，按真实日期排列，页面上以「考试安排」折叠面板展示。
+
+| 字段 | 类型 | 含义 | 示例 |
+|------|------|------|------|
+| `name` | string | 课程名称 | `"线性代数"` |
+| `date` | string | 考试日期，`'YYYY-MM-DD'` | `"2027-01-06"` |
+| `start` | string | 开始时间，24 小时制 | `"16:10"` |
+| `end` | string | 结束时间，24 小时制 | `"17:50"` |
+| `room` | string | 考场 | `"D201"` |
+| `seat` | string | 座位号（可空串） | `"57"` |
+| `campus` | string | 校区（可空串） | `"罗江校区"` |
+
+```js
+exams: [
+    { name: '线性代数', date: '2027-01-06', start: '16:10', end: '17:50', room: 'D201', seat: '57', campus: '罗江校区' }
+],
+```
+
+> 教务系统「考试安排」表格里若有 `(2026-2027-1)-xxxx` 这类选课课号列，**不要**写进数据；
+> `姓名` 列通常是学生本人，也不属于本格式。没有考试数据时写 `exams: []`。
 
 ---
 
@@ -137,6 +164,9 @@ period_labels: [
         courses: [
             { day: 1, start: 1, span: 2, name: '高等数学', teacher: '李老师', room: 'A203', weeks: '1-16' }
         ],
+        exams: [
+            { name: '高等数学', date: '2027-01-06', start: '14:00', end: '15:40', room: 'A203', seat: '12', campus: '罗江校区' }
+        ],
         semester_start: '2026-08-31',
         max_week: 18,
         normal_times: {
@@ -166,4 +196,5 @@ period_labels: [
 - [ ] `semester_start` 是 `'YYYY-MM-DD'`；`max_week` 是正整数。
 - [ ] `normal_times` 覆盖用到的所有节次；精度到分钟。
 - [ ] `period_labels` 覆盖 1~10 且不重叠。
+- [ ] `exams` 存在（可为 `[]`）；每项含 `name/date/start/end/room/seat/campus`，`date` 为 `'YYYY-MM-DD'`，`start`/`end` 为 `'HH:MM'` 且 `start < end`。
 - [ ] 整体能作为一个合法的 `.js`，内容以 `(function (g) {` 开头、以 `})(window);` 结尾。

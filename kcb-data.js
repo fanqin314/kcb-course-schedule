@@ -42,6 +42,14 @@
             { day: 6, start: 5, span: 2, name: '线性代数', teacher: '李欣', room: 'C303', weeks: '17' },
             { day: 6, start: 7, span: 2, name: '大学物理实验', teacher: '后爱强', room: 'A203', weeks: '2-4,6,8-18' },
         ],
+        // 考试安排：date 为 'YYYY-MM-DD'，start/end 为 24 小时制
+        exams: [
+            { name: '毛泽东思想和中国特色社会主义理论体系概论', date: '2027-01-04', start: '10:30', end: '12:10', room: 'D310', seat: '57', campus: '罗江校区' },
+            { name: '大学英语AⅢ', date: '2027-01-04', start: '16:10', end: '17:50', room: 'C201', seat: '56', campus: '罗江校区' },
+            { name: '线性代数', date: '2027-01-06', start: '16:10', end: '17:50', room: 'D201', seat: '57', campus: '罗江校区' },
+            { name: '新能源汽车电工与电子技术Ⅱ', date: '2027-01-07', start: '10:30', end: '12:10', room: 'D608', seat: '57', campus: '罗江校区' },
+            { name: '工程力学Ⅱ', date: '2027-01-07', start: '14:00', end: '15:40', room: '毓秀101', seat: '57', campus: '罗江校区' },
+        ],
         semester_start: '2026-08-31',
         max_week: 20,
         normal_times: {

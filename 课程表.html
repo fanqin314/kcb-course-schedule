@@ -863,6 +863,86 @@
         border-radius: 999px;
     }
 
+    /* ================================================
+       考试安排
+       ================================================ */
+    .exam-panel {
+        position: relative;
+        z-index: 1;
+        flex-shrink: 0;
+        margin: 0 .7rem .45rem;
+        background: var(--card);
+        border: 2px solid var(--ink);
+        border-radius: 15px;
+        box-shadow: 2px 3px 0 rgba(26, 21, 18, .16);
+        overflow: hidden;
+    }
+    .exam-panel[hidden] { display: none; }
+
+    .exam-head {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .46rem .62rem;
+        background: none;
+        border: 0;
+        font-family: inherit;
+        color: var(--ink);
+        text-align: left;
+        cursor: pointer;
+    }
+    .exam-ic { width: 17px; height: 17px; flex-shrink: 0; color: var(--clay); }
+    .exam-ic svg { width: 100%; height: 100%; display: block; }
+    .exam-head-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .05rem; }
+    .exam-title { font-size: .72rem; font-weight: 800; letter-spacing: .05em; }
+    .exam-sub {
+        font-size: .62rem; color: var(--ink-2); opacity: .7;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .exam-chevron {
+        width: 13px; height: 13px; flex-shrink: 0; opacity: .55;
+        transition: transform .4s var(--spring);
+    }
+    .exam-chevron svg { width: 100%; height: 100%; display: block; }
+    .exam-panel.open .exam-chevron { transform: rotate(180deg); }
+
+    .exam-body {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows .45s var(--spring);
+    }
+    .exam-panel.open .exam-body { grid-template-rows: 1fr; }
+    .exam-body-inner { min-height: 0; overflow: hidden; }
+
+    .exam-list { padding: 0 .46rem .46rem; display: flex; flex-direction: column; gap: .3rem; }
+    .exam-row {
+        display: flex; align-items: center; gap: .5rem;
+        padding: .4rem .5rem;
+        border-radius: 9px;
+        background: rgba(26, 21, 18, .045);
+        border-left: 3px solid var(--accent, var(--clay));
+    }
+    .exam-row.is-past { opacity: .42; }
+    .exam-row.is-today { background: rgba(184, 112, 75, .14); }
+    .exam-when { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+    .exam-md { font-size: .66rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .exam-wd { font-size: .55rem; opacity: .58; }
+    .exam-info { flex: 1; min-width: 0; }
+    .exam-name { font-size: .68rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .exam-meta { display: flex; flex-wrap: wrap; gap: 0 .42rem; font-size: .58rem; opacity: .62; margin-top: .1rem; }
+    .exam-left {
+        flex-shrink: 0;
+        font-size: .55rem; font-weight: 800;
+        padding: .16rem .34rem;
+        border-radius: 999px;
+        background: rgba(26, 21, 18, .08);
+        color: var(--ink-2);
+        font-variant-numeric: tabular-nums;
+    }
+    .exam-left.is-soon { background: rgba(182, 90, 56, .16); color: var(--soon); }
+    .exam-left.is-now { background: var(--clay); color: #fff; }
+
     /* ---- 时段分组标题 ---- */
     .time-block { margin-bottom: .55rem; }
     .time-block-header {
@@ -1814,6 +1894,18 @@
 
     <main class="main" id="mainContent"></main>
 
+    <section class="exam-panel" id="examPanel" hidden>
+        <button class="exam-head" id="examHead" type="button" aria-expanded="false">
+            <span class="exam-ic"></span>
+            <span class="exam-head-text">
+                <span class="exam-title">考试安排</span>
+                <span class="exam-sub" id="examSub">—</span>
+            </span>
+            <span class="exam-chevron"></span>
+        </button>
+        <div class="exam-body"><div class="exam-body-inner" id="examBody"></div></div>
+    </section>
+
     <div class="week-picker-overlay" id="weekPickerOverlay">
         <div class="week-picker">
             <div class="week-picker-header">
@@ -1875,6 +1967,8 @@ const BUILTIN_DATA = {
     courses: [
         // 空默认：课程数据只来自 kcb-data.js（插件）或用户手动添加
     ],
+    // 考试安排：{ name, date:'YYYY-MM-DD', start:'HH:MM', end:'HH:MM', room, seat, campus }
+    exams: [],
     semester_start: '2026-08-31',
     max_week: 18,
     normal_times: {
@@ -1907,6 +2001,7 @@ const SEMESTER_START = parseDateStr(KCB.semester_start);
 const MAX_WEEK = KCB.max_week;
 const NORMAL_TIMES = KCB.normal_times;
 const SPECIAL_PM_TIMES = KCB.special_pm_times;
+const EXAMS = Array.isArray(KCB.exams) ? KCB.exams : [];
 
 /* ----------------------------------------------------------------
  * 数据合成规则（重要）
@@ -2066,6 +2161,8 @@ const ICON_X = S('<path d="M18 6 6 18M6 6l12 12"/>');
 const ICON_PLUS = S('<path d="M12 5v14M5 12h14"/>');
 const ICON_EDIT = S('<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>');
 const ICON_LEAF = S('<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>');
+const ICON_EXAM = S('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><polyline points="14 3 14 8 19 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/>');
+const ICON_CHEVRON = S('<polyline points="6 9 12 15 18 9"/>');
 
 const ICON_KEYS = { sun: ICON_SUN, cloud_sun: ICON_CLOUD_SUN, moon: ICON_MOON };
 const PERIOD_LABELS = KCB.period_labels.map(p => ({
@@ -2833,6 +2930,7 @@ function render(animate = false) {
             .sort((a, b) => a.start - b.start);
     }
     updateNowPanel(todayCourses, today ? today.day : day, isViewingToday());
+    renderExams();
 
     renderViewToggle();
 
@@ -2849,6 +2947,99 @@ function render(animate = false) {
 
     saveState();
 }
+
+// ================================================================
+//  考试安排
+// ================================================================
+function examStart(e) {
+    const [y, m, d] = String(e.date || '').split('-').map(Number);
+    const [hh, mm] = String(e.start || '00:00').split(':').map(Number);
+    return new Date(y, (m || 1) - 1, d || 1, hh || 0, mm || 0);
+}
+function examEnd(e) {
+    const [y, m, d] = String(e.date || '').split('-').map(Number);
+    const [hh, mm] = String(e.end || e.start || '00:00').split(':').map(Number);
+    return new Date(y, (m || 1) - 1, d || 1, hh || 0, mm || 0);
+}
+const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const mdText = s => {
+    const p = String(s).split('-');
+    return `${Number(p[1])}月${Number(p[2])}日`;
+};
+const weekdayText = d => '周' + DAY_NAMES[(d.getDay() + 6) % 7];
+
+let examSig = '';
+
+function renderExams() {
+    const panel = document.getElementById('examPanel');
+    if (!EXAMS.length) { panel.hidden = true; return; }
+
+    const now = new Date();
+    const items = EXAMS
+        .map(e => ({ e, s: examStart(e), t: examEnd(e) }))
+        .filter(x => !isNaN(x.s))
+        .sort((a, b) => a.s - b.s);
+    if (!items.length) { panel.hidden = true; return; }
+
+    // 只在「跨天」或「考试开始/结束」时重绘，避免 30s 定时器反复重建
+    const sig = now.toDateString() + '#' + items.map(x => `${x.e.date}${x.e.start}:${x.t < now ? 0 : 1}`).join('|');
+    if (sig === examSig) return;
+    examSig = sig;
+
+    panel.hidden = false;
+
+    const pending = items.filter(x => x.t >= now);
+    const allDone = pending.length === 0;
+    const first = allDone ? items[items.length - 1] : pending[0];
+
+    document.getElementById('examSub').textContent = allDone
+        ? `${items.length} 场考试已全部结束`
+        : `${mdText(first.e.date)} ${weekdayText(first.s)} ${first.e.start} · ${first.e.name}`;
+
+    document.getElementById('examBody').innerHTML = `
+        <div class="exam-list">
+            ${items.map(x => {
+                const past = x.t < now;
+                const ongoing = !past && x.s <= now;
+                const days = Math.round((dayStart(x.s) - dayStart(now)) / 86400000);
+                let leftText = `${days} 天`, leftCls = '';
+                if (ongoing) { leftText = '考试中'; leftCls = ' is-now'; }
+                else if (past) { leftText = '已结束'; }
+                else if (days === 0) { leftText = '今天'; leftCls = ' is-soon'; }
+                else if (days === 1) { leftText = '明天'; leftCls = ' is-soon'; }
+                else if (days <= 3) { leftCls = ' is-soon'; }
+
+                return `
+                <div class="exam-row${past ? ' is-past' : ''}${!past && days === 0 ? ' is-today' : ''}"
+                     style="--accent:${courseColor(x.e.name)}">
+                    <div class="exam-when">
+                        <span class="exam-md">${mdText(x.e.date)}</span>
+                        <span class="exam-wd">${weekdayText(x.s)}</span>
+                    </div>
+                    <div class="exam-info">
+                        <div class="exam-name">${x.e.name}</div>
+                        <div class="exam-meta">
+                            <span>${x.e.start}–${x.e.end}</span>
+                            <span>${x.e.room || '—'}</span>
+                            ${x.e.seat ? `<span>座位 ${x.e.seat}</span>` : ''}
+                        </div>
+                    </div>
+                    <span class="exam-left${leftCls}">${leftText}</span>
+                </div>`;
+            }).join('')}
+        </div>
+    `;
+}
+
+document.querySelector('.exam-ic').innerHTML = ICON_EXAM;
+document.querySelector('.exam-chevron').innerHTML = ICON_CHEVRON;
+document.getElementById('examHead').addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    const panel = document.getElementById('examPanel');
+    const open = panel.classList.toggle('open');
+    e.currentTarget.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
 
 // ================================================================
 //  交互
@@ -3217,6 +3408,7 @@ function refreshTime() {
         ? COURSES.filter(c => c.day === t.day && isActive(c, t.week)).sort((a, b) => a.start - b.start)
         : [];
     updateNowPanel(todayCourses, t ? t.day : state.day, isViewingToday());
+    renderExams();
 
     // 仅当状态边界变化才重建列表，平时零开销
     const sig = computeStatusSig();

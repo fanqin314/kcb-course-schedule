@@ -401,6 +401,16 @@ function generateKcbDataJs(data) {
         lines.push(`            { day: ${c.day}, start: ${c.start}, span: ${c.span}, name: '${c.name.replace(/'/g, "\\'")}', teacher: '${(c.teacher || '').replace(/'/g, "\\'")}', room: '${(c.room || '').replace(/'/g, "\\'")}', weeks: '${c.weeks}' },`);
     }
     lines.push('        ],');
+    const esc = s => String(s == null ? '' : s).replace(/'/g, "\\'");
+    const exams = data.exams || [];
+    if (exams.length) {
+        lines.push('        // 考试安排（同步课表时从现有文件继承，不会被覆盖）');
+        lines.push('        exams: [');
+        for (const e of exams) {
+            lines.push(`            { name: '${esc(e.name)}', date: '${esc(e.date)}', start: '${esc(e.start)}', end: '${esc(e.end)}', room: '${esc(e.room)}', seat: '${esc(e.seat)}', campus: '${esc(e.campus)}' },`);
+        }
+        lines.push('        ],');
+    }
     lines.push(`        semester_start: '${data.semester_start}',`);
     lines.push(`        max_week: ${data.max_week},`);
     lines.push('        normal_times: {');
@@ -1403,6 +1413,8 @@ async function runSync(args) {
     const existing = readExistingData(path.join(process.cwd(), CONFIG.dataFile));
     const data = {
         courses,
+        // 考试安排不由课表页提供，沿用现有 kcb-data.js 中的内容
+        exams: (existing && Array.isArray(existing.exams)) ? existing.exams : [],
         semester_start: args.semesterStart || (portal && portal.semesterStart) || (existing && existing.semester_start) || '2026-08-31',
         max_week: args.maxWeek || portalMaxWeek || (existing && existing.max_week) || 18,
         normal_times: (existing && existing.normal_times) || {
