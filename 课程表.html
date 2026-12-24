@@ -870,42 +870,91 @@
         position: relative;
         z-index: 1;
         flex-shrink: 0;
-        margin: 0 .7rem .45rem;
+        margin: .15rem .7rem .5rem;
         background: var(--card);
-        border: 2px solid var(--ink);
-        border-radius: 15px;
-        box-shadow: 2px 3px 0 rgba(26, 21, 18, .16);
+        border: 3px solid var(--ink);
+        border-radius: 18px 18px 18px 7px;
+        box-shadow: 4px 4px 0 rgba(26, 21, 18, .85);
         overflow: hidden;
+        transition: transform .2s var(--spring), box-shadow .2s var(--spring);
     }
     .exam-panel[hidden] { display: none; }
+    .exam-panel:has(.exam-head:active) {
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0 rgba(26, 21, 18, .85);
+    }
 
     .exam-head {
         width: 100%;
         display: flex;
         align-items: center;
-        gap: .5rem;
-        padding: .46rem .62rem;
-        background: none;
+        gap: .55rem;
+        padding: .5rem .55rem;
+        background: transparent;
         border: 0;
         font-family: inherit;
         color: var(--ink);
         text-align: left;
         cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
     }
-    .exam-ic { width: 17px; height: 17px; flex-shrink: 0; color: var(--clay); }
-    .exam-ic svg { width: 100%; height: 100%; display: block; }
-    .exam-head-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .05rem; }
-    .exam-title { font-size: .72rem; font-weight: 800; letter-spacing: .05em; }
+    .exam-ic {
+        width: 2rem; height: 2rem;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        background: var(--clay);
+        color: #fff;
+        border: 2.5px solid var(--ink);
+        border-radius: 50%;
+        box-shadow: 2px 2px 0 rgba(26, 21, 18, .85);
+    }
+    .exam-ic svg { width: 1.05rem; height: 1.05rem; display: block; }
+    .exam-head-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .1rem; }
+    .exam-title {
+        font-family: var(--study-font-display);
+        font-size: .8rem;
+        font-weight: 900;
+        letter-spacing: .06em;
+        line-height: 1.1;
+    }
     .exam-sub {
-        font-size: .62rem; color: var(--ink-2); opacity: .7;
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        font-size: .62rem;
+        color: var(--ink-2);
+        opacity: .68;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
+    .exam-badge {
+        flex-shrink: 0;
+        font-family: var(--study-font-mono);
+        font-size: .6rem;
+        font-weight: 900;
+        padding: .16rem .5rem .18rem;
+        border-radius: 999px;
+        background: var(--ink);
+        color: #fff;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    .exam-badge.is-soon { background: var(--soon); }
+    .exam-badge.is-now { background: var(--ok); }
+    .exam-badge.is-done { background: rgba(26, 21, 18, .14); color: var(--ink-2); }
+    .exam-badge:empty { display: none; }
     .exam-chevron {
-        width: 13px; height: 13px; flex-shrink: 0; opacity: .55;
-        transition: transform .4s var(--spring);
+        width: 1.55rem; height: 1.55rem;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        background: var(--paper);
+        color: var(--ink);
+        transition: transform .4s var(--spring), background .2s var(--ease);
     }
-    .exam-chevron svg { width: 100%; height: 100%; display: block; }
-    .exam-panel.open .exam-chevron { transform: rotate(180deg); }
+    .exam-chevron svg { width: .85rem; height: .85rem; display: block; }
+    .exam-panel.open .exam-chevron { transform: rotate(180deg); background: var(--amber); }
 
     .exam-body {
         display: grid;
@@ -915,33 +964,80 @@
     .exam-panel.open .exam-body { grid-template-rows: 1fr; }
     .exam-body-inner { min-height: 0; overflow: hidden; }
 
-    .exam-list { padding: 0 .46rem .46rem; display: flex; flex-direction: column; gap: .3rem; }
-    .exam-row {
-        display: flex; align-items: center; gap: .5rem;
-        padding: .4rem .5rem;
-        border-radius: 9px;
-        background: rgba(26, 21, 18, .045);
-        border-left: 3px solid var(--accent, var(--clay));
+    .exam-list {
+        margin: 0 .55rem;
+        padding: .55rem 0 .6rem;
+        border-top: 2px dashed rgba(26, 21, 18, .22);
+        display: flex;
+        flex-direction: column;
+        gap: .38rem;
+        max-height: 46vh;
+        overflow-y: auto;
     }
-    .exam-row.is-past { opacity: .42; }
-    .exam-row.is-today { background: rgba(184, 112, 75, .14); }
-    .exam-when { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
-    .exam-md { font-size: .66rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .exam-wd { font-size: .55rem; opacity: .58; }
+    .exam-list::-webkit-scrollbar { width: 4px; }
+    .exam-list::-webkit-scrollbar-thumb { background: rgba(26, 21, 18, .25); border-radius: 999px; }
+
+    .exam-row {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: .55rem;
+        padding: .42rem .5rem .42rem .55rem;
+        background: var(--paper-2);
+        border: 2px solid var(--ink);
+        border-left: 5px solid var(--accent, var(--clay));
+        border-radius: 11px 11px 11px 4px;
+        box-shadow: 2px 2px 0 rgba(26, 21, 18, .2);
+    }
+    .exam-row.is-past { opacity: .4; filter: grayscale(.6); }
+    .exam-row.is-today { background: rgba(184, 112, 75, .13); }
+
+    .exam-when {
+        flex-shrink: 0;
+        min-width: 3rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        line-height: 1.12;
+        padding: .2rem .28rem;
+        background: var(--ink);
+        color: #fff;
+        border-radius: 8px;
+    }
+    .exam-row.is-today .exam-when { background: var(--clay); }
+    .exam-md { font-size: .63rem; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .exam-wd { font-size: .52rem; opacity: .72; margin-top: .1rem; }
+
     .exam-info { flex: 1; min-width: 0; }
-    .exam-name { font-size: .68rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .exam-meta { display: flex; flex-wrap: wrap; gap: 0 .42rem; font-size: .58rem; opacity: .62; margin-top: .1rem; }
+    .exam-name {
+        font-size: .7rem;
+        font-weight: 800;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .exam-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 .42rem;
+        font-size: .58rem;
+        opacity: .62;
+        margin-top: .1rem;
+    }
     .exam-left {
         flex-shrink: 0;
-        font-size: .55rem; font-weight: 800;
-        padding: .16rem .34rem;
+        font-family: var(--study-font-mono);
+        font-size: .55rem;
+        font-weight: 900;
+        padding: .18rem .4rem;
         border-radius: 999px;
         background: rgba(26, 21, 18, .08);
         color: var(--ink-2);
         font-variant-numeric: tabular-nums;
+        white-space: nowrap;
     }
     .exam-left.is-soon { background: rgba(182, 90, 56, .16); color: var(--soon); }
-    .exam-left.is-now { background: var(--clay); color: #fff; }
+    .exam-left.is-now { background: var(--ok); color: #fff; }
 
     /* ---- 时段分组标题 ---- */
     .time-block { margin-bottom: .55rem; }
@@ -1892,8 +1988,6 @@
         <div id="dayPills" class="pills-wrap"></div>
     </div>
 
-    <main class="main" id="mainContent"></main>
-
     <section class="exam-panel" id="examPanel" hidden>
         <button class="exam-head" id="examHead" type="button" aria-expanded="false">
             <span class="exam-ic"></span>
@@ -1901,10 +1995,13 @@
                 <span class="exam-title">考试安排</span>
                 <span class="exam-sub" id="examSub">—</span>
             </span>
+            <span class="exam-badge" id="examBadge"></span>
             <span class="exam-chevron"></span>
         </button>
         <div class="exam-body"><div class="exam-body-inner" id="examBody"></div></div>
     </section>
+
+    <main class="main" id="mainContent"></main>
 
     <div class="week-picker-overlay" id="weekPickerOverlay">
         <div class="week-picker">
@@ -2982,7 +3079,7 @@ function renderExams() {
     if (!items.length) { panel.hidden = true; return; }
 
     // 只在「跨天」或「考试开始/结束」时重绘，避免 30s 定时器反复重建
-    const sig = now.toDateString() + '#' + items.map(x => `${x.e.date}${x.e.start}:${x.t < now ? 0 : 1}`).join('|');
+    const sig = now.toDateString() + '#' + items.map(x => `${x.e.date}${x.e.start}:${x.t < now ? 0 : (x.s <= now ? 1 : 2)}`).join('|');
     if (sig === examSig) return;
     examSig = sig;
 
@@ -2994,7 +3091,21 @@ function renderExams() {
 
     document.getElementById('examSub').textContent = allDone
         ? `${items.length} 场考试已全部结束`
-        : `${mdText(first.e.date)} ${weekdayText(first.s)} ${first.e.start} · ${first.e.name}`;
+        : `${mdText(first.e.date)} ${weekdayText(first.s)} ${first.e.start}–${first.e.end} · ${first.e.room || '—'}`;
+
+    // 头部倒计时徽标：距离最近一场考试
+    let badgeText = '', badgeCls = '';
+    if (allDone) { badgeText = '已结束'; badgeCls = ' is-done'; }
+    else if (first.s <= now) { badgeText = '考试中'; badgeCls = ' is-now'; }
+    else {
+        const d = Math.round((dayStart(first.s) - dayStart(now)) / 86400000);
+        if (d === 0) { badgeText = '今天'; badgeCls = ' is-soon'; }
+        else if (d === 1) { badgeText = '明天'; badgeCls = ' is-soon'; }
+        else { badgeText = `${d} 天后`; badgeCls = d <= 3 ? ' is-soon' : ''; }
+    }
+    const badge = document.getElementById('examBadge');
+    badge.textContent = badgeText;
+    badge.className = 'exam-badge' + badgeCls;
 
     document.getElementById('examBody').innerHTML = `
         <div class="exam-list">
